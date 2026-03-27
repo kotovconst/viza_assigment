@@ -32,8 +32,8 @@ type CreateAccountRequest struct {
 // @Produce json
 // @Param account body CreateAccountRequest true "Account details"
 // @Success 201 {object} domain.Account
-// @Failure 400 {object} httpPkg.Response
-// @Failure 409 {object} httpPkg.Response
+// @Failure 400 {object} map[string]interface{}
+// @Failure 409 {object} map[string]interface{}
 // @Router /accounts [post]
 func (h *AccountHandler) CreateAccount(c *gin.Context) {
 	resp := httpPkg.NewResponseBuilder(c)
@@ -68,8 +68,8 @@ func (h *AccountHandler) CreateAccount(c *gin.Context) {
 // @Produce json
 // @Param accountId path int true "Account ID"
 // @Success 200 {object} domain.Account
-// @Failure 400 {object} httpPkg.Response
-// @Failure 404 {object} httpPkg.Response
+// @Failure 400 {object} map[string]interface{}
+// @Failure 404 {object} map[string]interface{}
 // @Router /accounts/{accountId} [get]
 func (h *AccountHandler) GetAccount(c *gin.Context) {
 	resp := httpPkg.NewResponseBuilder(c)

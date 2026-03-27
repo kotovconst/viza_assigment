@@ -33,8 +33,8 @@ type CreateTransactionRequest struct {
 // @Produce json
 // @Param transaction body CreateTransactionRequest true "Transaction details"
 // @Success 201 {object} domain.Transaction
-// @Failure 400 {object} httpPkg.Response
-// @Failure 404 {object} httpPkg.Response
+// @Failure 400 {object} map[string]interface{}
+// @Failure 404 {object} map[string]interface{}
 // @Router /transactions [post]
 func (h *TransactionHandler) CreateTransaction(c *gin.Context) {
 	resp := httpPkg.NewResponseBuilder(c)

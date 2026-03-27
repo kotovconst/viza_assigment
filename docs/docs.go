@@ -50,18 +50,14 @@ const docTemplate = `{
                         "description": "Bad Request",
                         "schema": {
                             "type": "object",
-                            "additionalProperties": {
-                                "type": "string"
-                            }
+                            "additionalProperties": true
                         }
                     },
                     "409": {
                         "description": "Conflict",
                         "schema": {
                             "type": "object",
-                            "additionalProperties": {
-                                "type": "string"
-                            }
+                            "additionalProperties": true
                         }
                     }
                 }
@@ -70,13 +66,16 @@ const docTemplate = `{
         "/accounts/{accountId}": {
             "get": {
                 "description": "Get account details by account ID",
+                "consumes": [
+                    "application/json"
+                ],
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
                     "accounts"
                 ],
-                "summary": "Get account by ID",
+                "summary": "Get an account by ID",
                 "parameters": [
                     {
                         "type": "integer",
@@ -97,18 +96,14 @@ const docTemplate = `{
                         "description": "Bad Request",
                         "schema": {
                             "type": "object",
-                            "additionalProperties": {
-                                "type": "string"
-                            }
+                            "additionalProperties": true
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
                             "type": "object",
-                            "additionalProperties": {
-                                "type": "string"
-                            }
+                            "additionalProperties": true
                         }
                     }
                 }
@@ -116,7 +111,7 @@ const docTemplate = `{
         },
         "/transactions": {
             "post": {
-                "description": "Create a new transaction. Operation types: 1-COMPRA A VISTA (negative), 2-COMPRA PARCELADA (negative), 3-SAQUE (negative), 4-PAGAMENTO (positive)",
+                "description": "Create a new transaction for an account",
                 "consumes": [
                     "application/json"
                 ],
@@ -149,18 +144,14 @@ const docTemplate = `{
                         "description": "Bad Request",
                         "schema": {
                             "type": "object",
-                            "additionalProperties": {
-                                "type": "string"
-                            }
+                            "additionalProperties": true
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
                             "type": "object",
-                            "additionalProperties": {
-                                "type": "string"
-                            }
+                            "additionalProperties": true
                         }
                     }
                 }

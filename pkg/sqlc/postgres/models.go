@@ -11,7 +11,7 @@ import (
 
 type Account struct {
 	AccountID            int64          `json:"account_id"`
-	DocumentNumber       string         `json:"document_number"`
+	DocumentNumber       int64          `json:"document_number"`
 	CreatedAt            time.Time      `json:"created_at"`
 	UpdatedAt            time.Time      `json:"updated_at"`
 	AvailableCreditLimit sql.NullString `json:"available_credit_limit"`

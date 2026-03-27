@@ -26,13 +26,13 @@ RETURNING
 
 type CreateAccountRow struct {
 	ID             int64     `json:"id"`
-	DocumentNumber string    `json:"document_number"`
+	DocumentNumber int64     `json:"document_number"`
 	CreatedAt      time.Time `json:"created_at"`
 	UpdatedAt      time.Time `json:"updated_at"`
 }
 
 // Accounts Queries
-func (q *Queries) CreateAccount(ctx context.Context, documentNumber string) (CreateAccountRow, error) {
+func (q *Queries) CreateAccount(ctx context.Context, documentNumber int64) (CreateAccountRow, error) {
 	row := q.db.QueryRowContext(ctx, createAccount, documentNumber)
 	var i CreateAccountRow
 	err := row.Scan(
@@ -51,7 +51,7 @@ SELECT EXISTS(
 )
 `
 
-func (q *Queries) ExistsByDocumentNumber(ctx context.Context, documentNumber string) (bool, error) {
+func (q *Queries) ExistsByDocumentNumber(ctx context.Context, documentNumber int64) (bool, error) {
 	row := q.db.QueryRowContext(ctx, existsByDocumentNumber, documentNumber)
 	var exists bool
 	err := row.Scan(&exists)
@@ -71,12 +71,12 @@ LIMIT 1
 
 type GetAccountByDocumentNumberRow struct {
 	ID             int64     `json:"id"`
-	DocumentNumber string    `json:"document_number"`
+	DocumentNumber int64     `json:"document_number"`
 	CreatedAt      time.Time `json:"created_at"`
 	UpdatedAt      time.Time `json:"updated_at"`
 }
 
-func (q *Queries) GetAccountByDocumentNumber(ctx context.Context, documentNumber string) (GetAccountByDocumentNumberRow, error) {
+func (q *Queries) GetAccountByDocumentNumber(ctx context.Context, documentNumber int64) (GetAccountByDocumentNumberRow, error) {
 	row := q.db.QueryRowContext(ctx, getAccountByDocumentNumber, documentNumber)
 	var i GetAccountByDocumentNumberRow
 	err := row.Scan(
@@ -101,7 +101,7 @@ LIMIT 1
 
 type GetAccountByIDRow struct {
 	ID             int64     `json:"id"`
-	DocumentNumber string    `json:"document_number"`
+	DocumentNumber int64     `json:"document_number"`
 	CreatedAt      time.Time `json:"created_at"`
 	UpdatedAt      time.Time `json:"updated_at"`
 }

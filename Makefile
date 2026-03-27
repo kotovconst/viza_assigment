@@ -1,5 +1,5 @@
 # Variables
-DB_URL := postgres://pismo:pismo_pass@localhost:5435/pismo_dev?search_path=public&sslmode=disable
+DB_URL := postgres://pismo:pismo_pass@localhost:5435/pismo_transactions?search_path=public&sslmode=disable
 
 # Colors for output
 GREEN := \033[0;32m
@@ -75,7 +75,7 @@ schema-diff: ## Check differences between schema file and database
 	@echo "$(YELLOW)Checking schema differences...$(NC)"
 	@atlas schema diff \
 		--env dev \
-		--from file://db/schema/schema.hcl \
+		--from file://db/schema/schema.sql \
 		--to "$(DB_URL)"
 
 .PHONY: schema-new
@@ -95,16 +95,27 @@ schema-new: ## Create new migration from schema (use: make schema-new name=add_c
 .PHONY: migrate-apply
 migrate-apply: ## Apply pending migrations to database
 	@echo "$(YELLOW)Applying migrations...$(NC)"
-	@atlas migrate apply --env dev --dir file://db/migrations
+	@atlas migrate apply --env dev --dir file://db/migrations --revisions-schema atlas_schema_revisions
 	@echo "$(GREEN)✓ Migrations applied$(NC)"
+
+.PHONY: migrate-status
+migrate-status: ## Check migration status
+	@echo "$(YELLOW)Checking migration status...$(NC)"
+	@atlas migrate status --env dev --dir file://db/migrations --revisions-schema atlas_schema_revisions
 
 .PHONY: generate
 generate: ## Regenerate Go code and Swagger docs
-	@echo "$(YELLOW)Regenerating code...$(NC)"
+	@echo "$(YELLOW)[1/3] Generating SQL code...$(NC)"
 	@sqlc generate
-	@swag init -g cmd/server/main.go -o docs
+	@echo "$(GREEN)✓ SQL code generated$(NC)"
+	@echo ""
+	@echo "$(YELLOW)[2/3] Generating Swagger docs...$(NC)"
+	@swag init -g cmd/server/main.go -o docs 2>&1 | grep -v "warning: failed to get package name" || true
+	@echo "$(GREEN)✓ Swagger docs generated$(NC)"
+	@echo ""
+	@echo "$(YELLOW)[3/3] Restarting application...$(NC)"
 	@docker-compose restart app
-	@echo "$(GREEN)✓ Code regenerated and app restarted$(NC)"
+	@echo "$(GREEN)✓ Application restarted$(NC)"
 
 # Development
 

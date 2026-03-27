@@ -22,7 +22,7 @@ env "local" {
 }
 
 env "dev" {
-  url = "postgres://pismo:pismo_pass@localhost:5432/pismo_dev?search_path=public&sslmode=disable"
+  url = "postgres://pismo:pismo_pass@localhost:5435/pismo_transactions?search_path=public&sslmode=disable"
   dev = var.postgres_dev_url
 
   migration {

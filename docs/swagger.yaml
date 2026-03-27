@@ -89,20 +89,20 @@ paths:
         "400":
           description: Bad Request
           schema:
-            additionalProperties:
-              type: string
+            additionalProperties: true
             type: object
         "409":
           description: Conflict
           schema:
-            additionalProperties:
-              type: string
+            additionalProperties: true
             type: object
       summary: Create a new account
       tags:
       - accounts
   /accounts/{accountId}:
     get:
+      consumes:
+      - application/json
       description: Get account details by account ID
       parameters:
       - description: Account ID
@@ -120,24 +120,21 @@ paths:
         "400":
           description: Bad Request
           schema:
-            additionalProperties:
-              type: string
+            additionalProperties: true
             type: object
         "404":
           description: Not Found
           schema:
-            additionalProperties:
-              type: string
+            additionalProperties: true
             type: object
-      summary: Get account by ID
+      summary: Get an account by ID
       tags:
       - accounts
   /transactions:
     post:
       consumes:
       - application/json
-      description: 'Create a new transaction. Operation types: 1-COMPRA A VISTA (negative),
-        2-COMPRA PARCELADA (negative), 3-SAQUE (negative), 4-PAGAMENTO (positive)'
+      description: Create a new transaction for an account
       parameters:
       - description: Transaction details
         in: body
@@ -155,14 +152,12 @@ paths:
         "400":
           description: Bad Request
           schema:
-            additionalProperties:
-              type: string
+            additionalProperties: true
             type: object
         "404":
           description: Not Found
           schema:
-            additionalProperties:
-              type: string
+            additionalProperties: true
             type: object
       summary: Create a new transaction
       tags:
