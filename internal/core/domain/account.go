@@ -13,13 +13,13 @@ var (
 
 type Account struct {
 	ID             int64     `json:"account_id" db:"account_id"`
-	DocumentNumber string    `json:"document_number" db:"document_number"`
+	DocumentNumber int64     `json:"document_number" db:"document_number"`
 	CreatedAt      time.Time `json:"-" db:"created_at"`
 	UpdatedAt      time.Time `json:"-" db:"updated_at"`
 }
 
-func NewAccount(documentNumber string) (*Account, error) {
-	if documentNumber == "" {
+func NewAccount(documentNumber int64) (*Account, error) {
+	if documentNumber <= 0 {
 		return nil, ErrInvalidDocument
 	}
 
@@ -32,7 +32,7 @@ func NewAccount(documentNumber string) (*Account, error) {
 }
 
 func (a *Account) Validate() error {
-	if a.DocumentNumber == "" {
+	if a.DocumentNumber <= 0 {
 		return ErrInvalidDocument
 	}
 	return nil

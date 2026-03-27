@@ -21,7 +21,7 @@ func NewAccountHandler(accountService ports.AccountService) *AccountHandler {
 }
 
 type CreateAccountRequest struct {
-	DocumentNumber string `json:"document_number" binding:"required" example:"12345678900"`
+	DocumentNumber int64 `json:"document_number" binding:"required,min=1" example:"12345678900"`
 }
 
 // CreateAccount godoc

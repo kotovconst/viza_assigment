@@ -21,7 +21,7 @@ func NewAccountService(db *sql.DB) ports.AccountService {
 	}
 }
 
-func (s *accountService) CreateAccount(ctx context.Context, documentNumber string) (*domain.Account, error) {
+func (s *accountService) CreateAccount(ctx context.Context, documentNumber int64) (*domain.Account, error) {
 	exists, err := s.queries.ExistsByDocumentNumber(ctx, documentNumber)
 	if err != nil {
 		return nil, fmt.Errorf("checking account existence: %w", err)

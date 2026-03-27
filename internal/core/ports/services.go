@@ -7,7 +7,7 @@ import (
 )
 
 type AccountService interface {
-	CreateAccount(ctx context.Context, documentNumber string) (*domain.Account, error)
+	CreateAccount(ctx context.Context, documentNumber int64) (*domain.Account, error)
 	GetAccount(ctx context.Context, accountID int64) (*domain.Account, error)
 }
 
