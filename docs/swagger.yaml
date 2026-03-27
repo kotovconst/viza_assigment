@@ -1,0 +1,170 @@
+basePath: /
+definitions:
+  domain.Account:
+    properties:
+      account_id:
+        type: integer
+      document_number:
+        type: string
+    type: object
+  domain.OperationType:
+    enum:
+    - 1
+    - 2
+    - 3
+    - 4
+    type: integer
+    x-enum-varnames:
+    - OperationTypeNormalPurchase
+    - OperationTypePurchaseWithInstallments
+    - OperationTypeWithdrawal
+    - OperationTypeCreditVoucher
+  domain.Transaction:
+    properties:
+      account_id:
+        type: integer
+      amount:
+        type: number
+      event_date:
+        type: string
+      operation_type_id:
+        $ref: '#/definitions/domain.OperationType'
+      transaction_id:
+        type: integer
+    type: object
+  handlers.CreateAccountRequest:
+    properties:
+      document_number:
+        example: "12345678900"
+        type: string
+    required:
+    - document_number
+    type: object
+  handlers.CreateTransactionRequest:
+    properties:
+      account_id:
+        example: 1
+        minimum: 1
+        type: integer
+      amount:
+        example: 100.5
+        type: number
+      operation_type_id:
+        allOf:
+        - $ref: '#/definitions/domain.OperationType'
+        example: 1
+        maximum: 4
+        minimum: 1
+    required:
+    - account_id
+    - amount
+    - operation_type_id
+    type: object
+host: localhost:8080
+info:
+  contact: {}
+  description: API for managing accounts and transactions
+  title: Pismo Transaction Service API
+  version: "1.0"
+paths:
+  /accounts:
+    post:
+      consumes:
+      - application/json
+      description: Create a new account with a document number
+      parameters:
+      - description: Account details
+        in: body
+        name: account
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.CreateAccountRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/domain.Account'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "409":
+          description: Conflict
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Create a new account
+      tags:
+      - accounts
+  /accounts/{accountId}:
+    get:
+      description: Get account details by account ID
+      parameters:
+      - description: Account ID
+        in: path
+        name: accountId
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/domain.Account'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get account by ID
+      tags:
+      - accounts
+  /transactions:
+    post:
+      consumes:
+      - application/json
+      description: 'Create a new transaction. Operation types: 1-COMPRA A VISTA (negative),
+        2-COMPRA PARCELADA (negative), 3-SAQUE (negative), 4-PAGAMENTO (positive)'
+      parameters:
+      - description: Transaction details
+        in: body
+        name: transaction
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.CreateTransactionRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/domain.Transaction'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Create a new transaction
+      tags:
+      - transactions
+swagger: "2.0"

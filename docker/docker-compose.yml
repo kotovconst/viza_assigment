@@ -1,0 +1,52 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: pismo-postgres
+    environment:
+      POSTGRES_USER: ${DB_USER:-pismo}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-pismo_pass}
+      POSTGRES_DB: ${DB_NAME:-pismo_transactions}
+    ports:
+      - "5435:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - pismo-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-pismo} -d ${DB_NAME:-pismo_transactions}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build:
+      context: ../
+      dockerfile: docker/Dockerfile
+    container_name: pismo-app
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: ${DB_USER:-pismo}
+      DB_PASSWORD: ${DB_PASSWORD:-pismo_pass}
+      DB_NAME: ${DB_NAME:-pismo_transactions}
+      DB_SSL_MODE: disable
+      DATABASE_URL: postgres://${DB_USER:-pismo}:${DB_PASSWORD:-pismo_pass}@postgres:5432/${DB_NAME:-pismo_transactions}?sslmode=disable
+      SERVER_HOST: 0.0.0.0
+      SERVER_PORT: 8080
+    ports:
+      - "8080:8080"
+    volumes:
+      - ../:/app
+      - /app/vendor
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - pismo-network
+
+volumes:
+  postgres_data:
+
+networks:
+  pismo-network:
+    driver: bridge

@@ -1,0 +1,17 @@
+.git
+.gitignore
+.claude
+*.md
+.env
+.env.*
+.air.toml
+tmp/
+vendor/
+.DS_Store
+*.test
+*.out
+coverage.txt
+docker-compose*.yml
+Dockerfile
+.dockerignore
+Makefile
