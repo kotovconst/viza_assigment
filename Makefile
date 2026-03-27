@@ -88,7 +88,7 @@ schema-new: ## Create new migration from schema (use: make schema-new name=add_c
 	@echo "$(YELLOW)Creating new migration: $(name)...$(NC)"
 	@atlas migrate diff $(name) \
 		--env local \
-		--to file://db/schema/schema.hcl
+		--to file://db/schema/schema.sql
 	@echo "$(GREEN)✓ Migration created$(NC)"
 	@echo "Run 'make migrate-apply' to apply it"
 

@@ -90,7 +90,7 @@ make test           # Test all API endpoints
 
 ## Development Workflow
 
-1. **Modify schema:** Edit `db/schema/schema.hcl`
+1. **Modify schema:** Edit `db/schema/schema.sql`
 2. **Check changes:** `make schema-diff`
 3. **Create migration:** `make schema-new name=add_feature`
 4. **Apply migration:** `make migrate-apply`
