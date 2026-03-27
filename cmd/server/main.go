@@ -12,8 +12,7 @@ import (
 	"time"
 
 	"github.com/constantine.kotov/pismo-service/internal/config"
-	"github.com/constantine.kotov/pismo-service/internal/core/services/accountsrv"
-	"github.com/constantine.kotov/pismo-service/internal/core/services/transactionsrv"
+	"github.com/constantine.kotov/pismo-service/internal/core/services"
 	"github.com/constantine.kotov/pismo-service/internal/handlers"
 	"github.com/gin-gonic/gin"
 	_ "github.com/lib/pq"
@@ -42,8 +41,8 @@ func main() {
 	}
 	defer db.Close()
 
-	accountService := accountsrv.NewService(db)
-	transactionService := transactionsrv.NewService(db)
+	accountService := services.NewAccountService(db)
+	transactionService := services.NewTransactionService(db)
 
 	accountHandler := handlers.NewAccountHandler(accountService)
 	transactionHandler := handlers.NewTransactionHandler(transactionService)

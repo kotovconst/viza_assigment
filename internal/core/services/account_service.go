@@ -1,4 +1,4 @@
-package accountsrv
+package services
 
 import (
 	"context"
@@ -11,17 +11,17 @@ import (
 	"github.com/constantine.kotov/pismo-service/pkg/sqlc/postgres"
 )
 
-type service struct {
+type accountService struct {
 	queries *postgres.Queries
 }
 
-func NewService(db *sql.DB) ports.AccountService {
-	return &service{
+func NewAccountService(db *sql.DB) ports.AccountService {
+	return &accountService{
 		queries: postgres.New(db),
 	}
 }
 
-func (s *service) CreateAccount(ctx context.Context, documentNumber string) (*domain.Account, error) {
+func (s *accountService) CreateAccount(ctx context.Context, documentNumber string) (*domain.Account, error) {
 	exists, err := s.queries.ExistsByDocumentNumber(ctx, documentNumber)
 	if err != nil {
 		return nil, fmt.Errorf("checking account existence: %w", err)
@@ -49,7 +49,7 @@ func (s *service) CreateAccount(ctx context.Context, documentNumber string) (*do
 	return account, nil
 }
 
-func (s *service) GetAccount(ctx context.Context, accountID int64) (*domain.Account, error) {
+func (s *accountService) GetAccount(ctx context.Context, accountID int64) (*domain.Account, error) {
 	result, err := s.queries.GetAccountByID(ctx, accountID)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {

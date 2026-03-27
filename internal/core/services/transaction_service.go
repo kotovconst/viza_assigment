@@ -1,4 +1,4 @@
-package transactionsrv
+package services
 
 import (
 	"context"
@@ -11,17 +11,17 @@ import (
 	"github.com/constantine.kotov/pismo-service/pkg/sqlc/postgres"
 )
 
-type service struct {
+type transactionService struct {
 	queries *postgres.Queries
 }
 
-func NewService(db *sql.DB) ports.TransactionService {
-	return &service{
+func NewTransactionService(db *sql.DB) ports.TransactionService {
+	return &transactionService{
 		queries: postgres.New(db),
 	}
 }
 
-func (s *service) CreateTransaction(ctx context.Context, accountID int64, operationType domain.OperationType, amount float64) (*domain.Transaction, error) {
+func (s *transactionService) CreateTransaction(ctx context.Context, accountID int64, operationType domain.OperationType, amount float64) (*domain.Transaction, error) {
 	_, err := s.queries.GetAccountByID(ctx, accountID)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
@@ -54,7 +54,7 @@ func (s *service) CreateTransaction(ctx context.Context, accountID int64, operat
 	return transaction, nil
 }
 
-func (s *service) GetTransactionsByAccount(ctx context.Context, accountID int64, limit, offset int) ([]*domain.Transaction, error) {
+func (s *transactionService) GetTransactionsByAccount(ctx context.Context, accountID int64, limit, offset int) ([]*domain.Transaction, error) {
 	if limit <= 0 {
 		limit = 50
 	}

@@ -4,9 +4,9 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/gin-gonic/gin"
 	"github.com/constantine.kotov/pismo-service/internal/core/domain"
 	"github.com/constantine.kotov/pismo-service/internal/core/ports"
+	"github.com/gin-gonic/gin"
 )
 
 type TransactionHandler struct {
@@ -20,22 +20,11 @@ func NewTransactionHandler(transactionService ports.TransactionService) *Transac
 }
 
 type CreateTransactionRequest struct {
-	AccountID       int64                 `json:"account_id" binding:"required,min=1" example:"1"`
+	AccountID       int64                `json:"account_id" binding:"required,min=1" example:"1"`
 	OperationTypeID domain.OperationType `json:"operation_type_id" binding:"required,min=1,max=4" example:"1"`
 	Amount          float64              `json:"amount" binding:"required" example:"100.50"`
 }
 
-// CreateTransaction godoc
-// @Summary Create a new transaction
-// @Description Create a new transaction. Operation types: 1-COMPRA A VISTA (negative), 2-COMPRA PARCELADA (negative), 3-SAQUE (negative), 4-PAGAMENTO (positive)
-// @Tags transactions
-// @Accept json
-// @Produce json
-// @Param transaction body CreateTransactionRequest true "Transaction details"
-// @Success 201 {object} domain.Transaction
-// @Failure 400 {object} map[string]string
-// @Failure 404 {object} map[string]string
-// @Router /transactions [post]
 func (h *TransactionHandler) CreateTransaction(c *gin.Context) {
 	var req CreateTransactionRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
