@@ -108,6 +108,11 @@ make swagger           # Update Swagger docs
 │   ├── handlers/      # HTTP handlers
 │   └── config/        # Configuration
 ├── pkg/sqlc/postgres/ # Generated database code
-├── db/migrations/     # Database migrations
-└── docker/           # Docker configuration
+├── db/                # Database files
+│   ├── migrations/    # Atlas migrations
+│   ├── queries/       # SQL queries for sqlc
+│   └── schema/        # Database schema
+├── docs/              # Swagger documentation
+├── docker-compose.yml # Docker services
+└── Dockerfile         # Application container
 ```

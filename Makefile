@@ -8,15 +8,15 @@ help: ## Show this help message
 # ==================== Docker Commands ====================
 .PHONY: up
 up: ## Start all services with Docker
-	cd docker && docker-compose up -d --build
+	docker-compose up -d --build
 
 .PHONY: down
 down: ## Stop all services
-	cd docker && docker-compose down
+	docker-compose down
 
 .PHONY: clean
 clean: ## Stop services and remove volumes (fresh start)
-	cd docker && docker-compose down -v
+	docker-compose down -v
 
 .PHONY: logs
 logs: ## View application logs

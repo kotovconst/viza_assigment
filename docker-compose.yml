@@ -20,8 +20,8 @@ services:
 
   app:
     build:
-      context: ../
-      dockerfile: docker/Dockerfile
+      context: .
+      dockerfile: Dockerfile
     container_name: pismo-app
     environment:
       DB_HOST: postgres
@@ -36,7 +36,7 @@ services:
     ports:
       - "8080:8080"
     volumes:
-      - ../:/app
+      - ./:/app
       - /app/vendor
     depends_on:
       postgres:

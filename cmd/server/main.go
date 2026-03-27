@@ -11,16 +11,16 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/gin-gonic/gin"
-	_ "github.com/lib/pq"
 	"github.com/constantine.kotov/pismo-service/internal/config"
 	"github.com/constantine.kotov/pismo-service/internal/core/services/accountsrv"
 	"github.com/constantine.kotov/pismo-service/internal/core/services/transactionsrv"
 	"github.com/constantine.kotov/pismo-service/internal/handlers"
+	"github.com/gin-gonic/gin"
+	_ "github.com/lib/pq"
 
+	_ "github.com/constantine.kotov/pismo-service/docs"
 	swaggerFiles "github.com/swaggo/files"
 	ginSwagger "github.com/swaggo/gin-swagger"
-	_ "github.com/constantine.kotov/pismo-service/docs"
 )
 
 // @title Pismo Transaction Service API
@@ -105,7 +105,6 @@ func setupRouter(accountHandler *handlers.AccountHandler, transactionHandler *ha
 	router.Use(gin.Recovery())
 	router.Use(gin.Logger())
 
-	// Swagger endpoint
 	router.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
 
 	router.POST("/accounts", accountHandler.CreateAccount)
