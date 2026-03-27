@@ -2,10 +2,10 @@ package handlers
 
 import (
 	"errors"
-	"net/http"
 
 	"github.com/constantine.kotov/pismo-service/internal/core/domain"
 	"github.com/constantine.kotov/pismo-service/internal/core/ports"
+	httpPkg "github.com/constantine.kotov/pismo-service/pkg/http"
 	"github.com/gin-gonic/gin"
 )
 
@@ -25,10 +25,23 @@ type CreateTransactionRequest struct {
 	Amount          float64              `json:"amount" binding:"required" example:"100.50"`
 }
 
+// CreateTransaction godoc
+// @Summary Create a new transaction
+// @Description Create a new transaction for an account
+// @Tags transactions
+// @Accept json
+// @Produce json
+// @Param transaction body CreateTransactionRequest true "Transaction details"
+// @Success 201 {object} domain.Transaction
+// @Failure 400 {object} httpPkg.Response
+// @Failure 404 {object} httpPkg.Response
+// @Router /transactions [post]
 func (h *TransactionHandler) CreateTransaction(c *gin.Context) {
+	resp := httpPkg.NewResponseBuilder(c)
+
 	var req CreateTransactionRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid request body"})
+		resp.BadRequest(httpPkg.ErrCodeInvalidRequest, httpPkg.MsgInvalidRequestBody)
 		return
 	}
 
@@ -41,16 +54,16 @@ func (h *TransactionHandler) CreateTransaction(c *gin.Context) {
 	if err != nil {
 		switch {
 		case errors.Is(err, domain.ErrAccountNotFound):
-			c.JSON(http.StatusNotFound, gin.H{"error": "account not found"})
+			resp.NotFound(httpPkg.ErrCodeAccountNotFound, httpPkg.MsgAccountNotFound)
 		case errors.Is(err, domain.ErrInvalidOperationType):
-			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+			resp.BadRequest(httpPkg.ErrCodeInvalidOperationType, err.Error())
 		case errors.Is(err, domain.ErrInvalidAmount):
-			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+			resp.BadRequest(httpPkg.ErrCodeInvalidAmount, err.Error())
 		default:
-			c.JSON(http.StatusInternalServerError, gin.H{"error": "internal server error"})
+			resp.InternalServerError(httpPkg.ErrCodeTransactionFailed, httpPkg.MsgTransactionFailed)
 		}
 		return
 	}
 
-	c.JSON(http.StatusCreated, transaction)
+	resp.Created(transaction)
 }

@@ -2,12 +2,12 @@ package handlers
 
 import (
 	"errors"
-	"net/http"
 	"strconv"
 
+	"github.com/gin-gonic/gin"
 	"github.com/constantine.kotov/pismo-service/internal/core/domain"
 	"github.com/constantine.kotov/pismo-service/internal/core/ports"
-	"github.com/gin-gonic/gin"
+	httpPkg "github.com/constantine.kotov/pismo-service/pkg/http"
 )
 
 type AccountHandler struct {
@@ -24,10 +24,23 @@ type CreateAccountRequest struct {
 	DocumentNumber string `json:"document_number" binding:"required" example:"12345678900"`
 }
 
+// CreateAccount godoc
+// @Summary Create a new account
+// @Description Create a new account with a document number
+// @Tags accounts
+// @Accept json
+// @Produce json
+// @Param account body CreateAccountRequest true "Account details"
+// @Success 201 {object} domain.Account
+// @Failure 400 {object} httpPkg.Response
+// @Failure 409 {object} httpPkg.Response
+// @Router /accounts [post]
 func (h *AccountHandler) CreateAccount(c *gin.Context) {
+	resp := httpPkg.NewResponseBuilder(c)
+
 	var req CreateAccountRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid request body"})
+		resp.BadRequest(httpPkg.ErrCodeInvalidRequest, httpPkg.MsgInvalidRequestBody)
 		return
 	}
 
@@ -35,23 +48,36 @@ func (h *AccountHandler) CreateAccount(c *gin.Context) {
 	if err != nil {
 		switch {
 		case errors.Is(err, domain.ErrInvalidDocument):
-			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+			resp.BadRequest(httpPkg.ErrCodeInvalidDocumentNumber, err.Error())
 		case errors.Is(err, domain.ErrAccountAlreadyExists):
-			c.JSON(http.StatusConflict, gin.H{"error": err.Error()})
+			resp.Conflict(httpPkg.ErrCodeAccountAlreadyExists, err.Error())
 		default:
-			c.JSON(http.StatusInternalServerError, gin.H{"error": "internal server error"})
+			resp.InternalServerError(httpPkg.ErrCodeInternalError, httpPkg.MsgInternalServerError)
 		}
 		return
 	}
 
-	c.JSON(http.StatusCreated, account)
+	resp.Created(account)
 }
 
+// GetAccount godoc
+// @Summary Get an account by ID
+// @Description Get account details by account ID
+// @Tags accounts
+// @Accept json
+// @Produce json
+// @Param accountId path int true "Account ID"
+// @Success 200 {object} domain.Account
+// @Failure 400 {object} httpPkg.Response
+// @Failure 404 {object} httpPkg.Response
+// @Router /accounts/{accountId} [get]
 func (h *AccountHandler) GetAccount(c *gin.Context) {
+	resp := httpPkg.NewResponseBuilder(c)
+
 	accountIDStr := c.Param("accountId")
 	accountID, err := strconv.ParseInt(accountIDStr, 10, 64)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid account ID"})
+		resp.BadRequest(httpPkg.ErrCodeInvalidAccountID, httpPkg.MsgInvalidAccountID)
 		return
 	}
 
@@ -59,12 +85,12 @@ func (h *AccountHandler) GetAccount(c *gin.Context) {
 	if err != nil {
 		switch {
 		case errors.Is(err, domain.ErrAccountNotFound):
-			c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
+			resp.NotFound(httpPkg.ErrCodeAccountNotFound, err.Error())
 		default:
-			c.JSON(http.StatusInternalServerError, gin.H{"error": "internal server error"})
+			resp.InternalServerError(httpPkg.ErrCodeInternalError, httpPkg.MsgInternalServerError)
 		}
 		return
 	}
 
-	c.JSON(http.StatusOK, account)
+	resp.Success(account)
 }
