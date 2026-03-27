@@ -5,114 +5,120 @@ A REST API service for managing accounts and transactions with automatic balance
 ## Quick Start
 
 ```bash
-# Start all services
-make up
+# Complete setup (Docker, migrations, code generation)
+make setup
 
-# View Swagger documentation
-# Open http://localhost:8080/swagger/index.html
+# Or just start existing services
+make up
 ```
 
-## Transaction Workflow
+Service endpoints:
+- API: http://localhost:8080
+- Swagger: http://localhost:8080/swagger/index.html
 
-### Operation Types
-- **1 - COMPRA A VISTA** (Cash Purchase): Amount is converted to negative
-- **2 - COMPRA PARCELADA** (Installment Purchase): Amount is converted to negative
-- **3 - SAQUE** (Withdrawal): Amount is converted to negative
-- **4 - PAGAMENTO** (Payment): Amount remains positive
+## API Endpoints
 
-### Example Flow
+All responses use consistent format:
+
+**Success:**
+```json
+{
+  "success": true,
+  "data": { ... }
+}
+```
+
+**Error:**
+```json
+{
+  "success": false,
+  "error": {
+    "code": "ERROR_CODE",
+    "message": "Description"
+  }
+}
+```
+
+### Endpoints
+
 ```bash
-# 1. Create an account
-curl -X POST http://localhost:8080/accounts \
-  -H "Content-Type: application/json" \
-  -d '{"document_number": "12345678900"}'
+# Create Account
+POST /accounts
+{"document_number": "12345678900"}
 
-# 2. Make a purchase (amount becomes negative)
-curl -X POST http://localhost:8080/transactions \
-  -H "Content-Type: application/json" \
-  -d '{"account_id": 1, "operation_type_id": 1, "amount": 50.00}'
-# Result: amount = -50.00
+# Get Account
+GET /accounts/{accountId}
 
-# 3. Make a payment (amount stays positive)
-curl -X POST http://localhost:8080/transactions \
-  -H "Content-Type: application/json" \
-  -d '{"account_id": 1, "operation_type_id": 4, "amount": 100.00}'
-# Result: amount = 100.00
+# Create Transaction
+POST /transactions
+{
+  "account_id": 1,
+  "operation_type_id": 4,
+  "amount": 123.45
+}
+```
+
+## Transaction Rules
+
+| ID | Type | Description | Amount Sign |
+|----|------|-------------|-------------|
+| 1 | COMPRA_A_VISTA | Cash Purchase | Negative (-) |
+| 2 | COMPRA_PARCELADA | Installment Purchase | Negative (-) |
+| 3 | SAQUE | Withdrawal | Negative (-) |
+| 4 | PAGAMENTO | Payment | Positive (+) |
+
+## Essential Commands
+
+```bash
+# Service Management
+make setup          # Complete project setup
+make up             # Start services
+make down           # Stop services
+make restart        # Restart services
+make logs           # View application logs
+make clean          # Fresh start (removes data)
+
+# Development
+make schema-diff    # Check schema differences
+make schema-new     # Create migration (name=xxx)
+make migrate-apply  # Apply migrations
+make generate       # Regenerate Go code & docs
+
+# Testing
+make test           # Test all API endpoints
+```
+
+## Development Workflow
+
+1. **Modify schema:** Edit `db/schema/schema.hcl`
+2. **Check changes:** `make schema-diff`
+3. **Create migration:** `make schema-new name=add_feature`
+4. **Apply migration:** `make migrate-apply`
+5. **Regenerate code:** `make generate`
+
+## Project Structure
+
+```
+├── cmd/server/         # Application entry
+├── internal/
+│   ├── core/          # Domain & services
+│   ├── handlers/      # HTTP handlers
+│   └── config/        # Configuration
+├── pkg/
+│   ├── http/          # Response builder
+│   └── sqlc/postgres/ # Generated DB code
+├── db/
+│   ├── migrations/    # Atlas migrations
+│   ├── queries/       # SQL queries
+│   └── schema/        # Database schema
+└── docker-compose.yml # Docker config
 ```
 
 ## Tech Stack
-- **Go 1.26** with Gin framework
-- **PostgreSQL** database
-- **Atlas** for migrations
-- **sqlc** for type-safe SQL
-- **Docker** & **Docker Compose**
-- **Air** for hot reload
 
-## Development with Makefile
-
-### Basic Commands
-```bash
-make help              # Show all available commands
-make up                # Start all services
-make down              # Stop all services
-make restart           # Restart all services
-make logs              # View application logs
-make clean             # Clean start (removes database)
-make db-console        # Connect to PostgreSQL console
-```
-
-### Schema Changes Workflow
-```bash
-# 1. Edit the schema
-make schema-edit       # Opens db/schema/schema.sql
-
-# 2. Generate migration from changes
-make schema-apply      # Creates migration file
-
-# 3. Update checksums
-make migrate-hash      # Updates migration checksums
-
-# 4. Apply to database
-make restart           # Restarts app (applies migrations on startup)
-
-# Or do it all at once:
-make schema-update     # Complete schema update workflow
-```
-
-### Adding New Queries
-```bash
-# 1. Create new query file
-make sqlc-new          # Creates db/queries/[name].sql
-
-# 2. Edit queries
-make sqlc-edit         # Opens query files
-
-# 3. Generate Go code
-make sqlc-gen          # Generates code in pkg/sqlc/postgres/
-
-# 4. Restart application
-make restart           # Apply changes
-```
-
-### Swagger Documentation
-```bash
-make swagger           # Update Swagger docs
-# Then open http://localhost:8080/swagger/index.html
-```
-
-## Project Structure
-```
-├── cmd/server/         # Application entry point
-├── internal/           # Business logic
-│   ├── core/          # Domain and services
-│   ├── handlers/      # HTTP handlers
-│   └── config/        # Configuration
-├── pkg/sqlc/postgres/ # Generated database code
-├── db/                # Database files
-│   ├── migrations/    # Atlas migrations
-│   ├── queries/       # SQL queries for sqlc
-│   └── schema/        # Database schema
-├── docs/              # Swagger documentation
-├── docker-compose.yml # Docker services
-└── Dockerfile         # Application container
-```
+- **Go 1.26** + Gin framework
+- **PostgreSQL 16**
+- **Atlas** (migrations)
+- **sqlc** (type-safe SQL)
+- **Docker & Docker Compose**
+- **Swagger** (API docs)

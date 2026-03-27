@@ -1,132 +1,131 @@
+# Variables
+DB_URL := postgres://pismo:pismo_pass@localhost:5435/pismo_dev?search_path=public&sslmode=disable
+
+# Colors for output
+GREEN := \033[0;32m
+YELLOW := \033[1;33m
+RED := \033[0;31m
+NC := \033[0m # No Color
+
 .PHONY: help
 help: ## Show this help message
-	@echo "Usage: make [target]"
+	@echo "$(GREEN)Pismo Transaction Service$(NC)"
 	@echo ""
-	@echo "Available targets:"
-	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-20s %s\n", $$1, $$2}'
+	@echo "$(YELLOW)Available commands:$(NC)"
+	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "  $(GREEN)%-20s$(NC) %s\n", $$1, $$2}'
 
-# ==================== Docker Commands ====================
+# Main Commands
+
+.PHONY: setup
+setup: ## Complete project setup from scratch
+	@echo "$(GREEN)🚀 Starting complete project setup...$(NC)"
+	@echo ""
+	@echo "$(YELLOW)[1/4] Starting Docker containers...$(NC)"
+	@docker-compose up -d --build
+	@sleep 5  # Wait for database to be ready
+	@echo "$(GREEN)✓ Docker containers running$(NC)"
+	@echo ""
+	@echo "$(YELLOW)[2/4] Installing Go dependencies...$(NC)"
+	@go mod download
+	@go mod tidy
+	@echo "$(GREEN)✓ Dependencies installed$(NC)"
+	@echo ""
+	@echo "$(YELLOW)[3/4] Generating Go code from SQL...$(NC)"
+	@sqlc generate
+	@echo "$(GREEN)✓ Go code generated$(NC)"
+	@echo ""
+	@echo "$(YELLOW)[4/4] Generating Swagger docs...$(NC)"
+	@swag init -g cmd/server/main.go -o docs
+	@echo "$(GREEN)✓ Swagger docs generated$(NC)"
+	@echo ""
+	@echo "$(GREEN)🎉 Setup complete!$(NC)"
+	@echo ""
+	@echo "$(YELLOW)Service is running at:$(NC)"
+	@echo "  • API:     http://localhost:8080"
+	@echo "  • Swagger: http://localhost:8080/swagger/index.html"
+	@echo "  • DB:      localhost:5435"
+
 .PHONY: up
-up: ## Start all services with Docker
-	docker-compose up -d --build
+up: ## Start all services
+	@docker-compose up -d
+	@echo "$(GREEN)✓ Services started$(NC)"
 
 .PHONY: down
 down: ## Stop all services
-	docker-compose down
-
-.PHONY: clean
-clean: ## Stop services and remove volumes (fresh start)
-	docker-compose down -v
-
-.PHONY: logs
-logs: ## View application logs
-	docker logs pismo-app -f
+	@docker-compose down
+	@echo "$(GREEN)✓ Services stopped$(NC)"
 
 .PHONY: restart
-restart: down up ## Restart all services
+restart: ## Restart all services
+	@docker-compose restart
+	@echo "$(GREEN)✓ Services restarted$(NC)"
 
-# ==================== Database Commands ====================
-.PHONY: db-console
-db-console: ## Connect to PostgreSQL console
-	docker exec -it pismo-postgres psql -U pismo -d pismo_transactions
+.PHONY: logs
+logs: ## Show application logs
+	@docker logs -f pismo-app
 
-.PHONY: schema-edit
-schema-edit: ## Edit the database schema
-	@echo "Opening schema file..."
-	@echo "Edit db/schema/schema.sql then run 'make schema-apply'"
-	@$$EDITOR db/schema/schema.sql || code db/schema/schema.sql || vim db/schema/schema.sql
+.PHONY: db-logs
+db-logs: ## Show database logs
+	@docker logs -f pismo-postgres
 
-.PHONY: schema-apply
-schema-apply: ## Apply schema changes and generate migration
-	@read -p "Enter migration name: " name; \
-	atlas migrate diff $$name \
+# Schema & Code Generation
+
+.PHONY: schema-diff
+schema-diff: ## Check differences between schema file and database
+	@echo "$(YELLOW)Checking schema differences...$(NC)"
+	@atlas schema diff \
+		--env dev \
+		--from file://db/schema/schema.hcl \
+		--to "$(DB_URL)"
+
+.PHONY: schema-new
+schema-new: ## Create new migration from schema (use: make schema-new name=add_column)
+	@if [ -z "$(name)" ]; then \
+		echo "$(RED)Error: Please provide a migration name$(NC)"; \
+		echo "Usage: make schema-new name=your_migration_name"; \
+		exit 1; \
+	fi
+	@echo "$(YELLOW)Creating new migration: $(name)...$(NC)"
+	@atlas migrate diff $(name) \
 		--env local \
-		--to file://db/schema/schema.sql \
-		--dir file://db/migrations \
-		--format atlas
-	@echo "Migration created! Run 'make migrate-hash' to update checksums"
-
-.PHONY: migrate-hash
-migrate-hash: ## Update migration checksums
-	atlas migrate hash --env local
-
-.PHONY: migrate-status
-migrate-status: ## Check migration status
-	docker exec pismo-app atlas migrate status --env local
+		--to file://db/schema/schema.hcl
+	@echo "$(GREEN)✓ Migration created$(NC)"
+	@echo "Run 'make migrate-apply' to apply it"
 
 .PHONY: migrate-apply
-migrate-apply: ## Apply pending migrations
-	docker exec pismo-app atlas migrate apply --env local
+migrate-apply: ## Apply pending migrations to database
+	@echo "$(YELLOW)Applying migrations...$(NC)"
+	@atlas migrate apply --env dev --dir file://db/migrations
+	@echo "$(GREEN)✓ Migrations applied$(NC)"
 
-# ==================== SQL Query Generation ====================
-.PHONY: sqlc-edit
-sqlc-edit: ## Edit SQL queries for sqlc
-	@echo "Opening queries file..."
-	@echo "Edit db/queries/*.sql then run 'make sqlc-gen'"
-	@$$EDITOR db/queries/ || code db/queries/ || vim db/queries/
+.PHONY: generate
+generate: ## Regenerate Go code and Swagger docs
+	@echo "$(YELLOW)Regenerating code...$(NC)"
+	@sqlc generate
+	@swag init -g cmd/server/main.go -o docs
+	@docker-compose restart app
+	@echo "$(GREEN)✓ Code regenerated and app restarted$(NC)"
 
-.PHONY: sqlc-gen
-sqlc-gen: ## Generate Go code from SQL queries
-	sqlc generate
-	@echo "SQL code generated in pkg/sqlc/postgres/"
-
-.PHONY: sqlc-new
-sqlc-new: ## Create a new query file
-	@read -p "Enter query file name (without .sql): " name; \
-	touch db/queries/$$name.sql; \
-	echo "Created db/queries/$$name.sql"; \
-	echo "Add your queries then run 'make sqlc-gen'"
-
-# ==================== Development Commands ====================
-.PHONY: run
-run: ## Run application locally (requires local PostgreSQL)
-	go run cmd/server/main.go
-
-.PHONY: build
-build: ## Build the application binary
-	go build -o bin/server cmd/server/main.go
+# Development
 
 .PHONY: test
-test: ## Run tests
-	go test ./...
-
-.PHONY: swagger
-swagger: ## Generate/update Swagger documentation
-	swag init -g cmd/server/main.go -o docs
-	@echo "Swagger UI available at: http://localhost:8080/swagger/index.html"
-
-.PHONY: deps
-deps: ## Download and tidy dependencies
-	go mod download
-	go mod tidy
-
-# ==================== Combined Workflows ====================
-.PHONY: dev-setup
-dev-setup: deps sqlc-gen swagger ## Setup development environment
-
-.PHONY: schema-update
-schema-update: schema-apply migrate-hash migrate-apply sqlc-gen ## Full schema update workflow
-	@echo "Schema updated! Restart the app to see changes"
-
-.PHONY: fresh
-fresh: clean up ## Clean start with fresh database
-	@echo "Fresh environment started!"
-
-# ==================== Example Workflows ====================
-.PHONY: example-schema-change
-example-schema-change: ## Show example of making schema changes
-	@echo "Example workflow for schema changes:"
-	@echo "1. make schema-edit        # Edit db/schema/schema.sql"
-	@echo "2. make schema-apply       # Generate migration from changes"
-	@echo "3. make migrate-hash       # Update checksums"
-	@echo "4. make restart            # Restart to apply migrations"
+test: ## Test API endpoints
+	@echo "$(YELLOW)Testing API endpoints...$(NC)"
 	@echo ""
-	@echo "Or use: make schema-update # To do all steps at once"
+	@echo "Creating account..."
+	@curl -s -X POST http://localhost:8080/accounts \
+		-H "Content-Type: application/json" \
+		-d '{"document_number": "12345678901"}' | jq
+	@echo ""
+	@echo "Getting account..."
+	@curl -s http://localhost:8080/accounts/1 | jq
+	@echo ""
+	@echo "Creating transaction..."
+	@curl -s -X POST http://localhost:8080/transactions \
+		-H "Content-Type: application/json" \
+		-d '{"account_id": 1, "operation_type_id": 4, "amount": 100.00}' | jq
 
-.PHONY: example-new-query
-example-new-query: ## Show example of adding new queries
-	@echo "Example workflow for adding queries:"
-	@echo "1. make sqlc-new           # Create new query file"
-	@echo "2. make sqlc-edit          # Edit the query file"
-	@echo "3. make sqlc-gen           # Generate Go code"
-	@echo "4. make restart            # Restart to use new code"
+.PHONY: clean
+clean: ## Remove all containers and volumes (fresh start)
+	@docker-compose down -v
+	@echo "$(GREEN)✓ Cleaned up all containers and volumes$(NC)"
