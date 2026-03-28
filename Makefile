@@ -117,10 +117,63 @@ generate: ## Regenerate Go code and Swagger docs
 	@docker-compose restart app
 	@echo "$(GREEN)✓ Application restarted$(NC)"
 
+# Testing
+
+.PHONY: test-unit
+test-unit: ## Run unit tests
+	@echo "$(YELLOW)Running unit tests...$(NC)"
+	@go test -v -race -cover ./internal/core/domain/...
+	@echo "$(GREEN)✓ Unit tests completed$(NC)"
+
+.PHONY: test-integration
+test-integration: ## Run integration tests
+	@echo "$(YELLOW)Running integration tests...$(NC)"
+	@go test -v -race -cover ./internal/core/services/... ./internal/handlers/...
+	@echo "$(GREEN)✓ Integration tests completed$(NC)"
+
+.PHONY: test-all
+test-all: ## Run all tests with coverage
+	@echo "$(YELLOW)Running all tests with coverage...$(NC)"
+	@go test -v -race -coverprofile=coverage.out ./...
+	@echo "$(GREEN)✓ All tests completed$(NC)"
+	@echo ""
+	@echo "$(YELLOW)Coverage report:$(NC)"
+	@go tool cover -func=coverage.out
+
+.PHONY: test-coverage
+test-coverage: test-all ## Run tests and open coverage report in browser
+	@echo "$(YELLOW)Opening coverage report in browser...$(NC)"
+	@go tool cover -html=coverage.out
+
+.PHONY: test-env-up
+test-env-up: ## Start test environment (test database)
+	@echo "$(YELLOW)Starting test environment...$(NC)"
+	@docker-compose -f docker-compose.test.yml up -d
+	@echo "$(GREEN)✓ Test environment started$(NC)"
+	@echo "Test database available at localhost:5436"
+
+.PHONY: test-env-down
+test-env-down: ## Stop test environment
+	@echo "$(YELLOW)Stopping test environment...$(NC)"
+	@docker-compose -f docker-compose.test.yml down
+	@echo "$(GREEN)✓ Test environment stopped$(NC)"
+
+.PHONY: test-env-clean
+test-env-clean: ## Clean test environment (remove volumes)
+	@echo "$(YELLOW)Cleaning test environment...$(NC)"
+	@docker-compose -f docker-compose.test.yml down -v
+	@echo "$(GREEN)✓ Test environment cleaned$(NC)"
+
+.PHONY: test-migrate
+test-migrate: ## Run migrations on test database
+	@echo "$(YELLOW)Running migrations on test database...$(NC)"
+	@atlas migrate apply --env test --dir file://db/migrations --revisions-schema atlas_schema_revisions
+	@echo "$(GREEN)✓ Test migrations applied$(NC)"
+
 # Development
 
 .PHONY: test
-test: ## Test API endpoints
+test: ## Test API endpoints (quick API test)
 	@echo "$(YELLOW)Testing API endpoints...$(NC)"
 	@echo ""
 	@echo "Creating account..."

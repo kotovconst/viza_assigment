@@ -38,3 +38,12 @@ env "prod" {
     dir = "file://db/migrations"
   }
 }
+
+env "test" {
+  url = "postgres://pismo_test:pismo_test_pass@localhost:5436/pismo_test?search_path=public&sslmode=disable"
+  dev = var.postgres_dev_url
+
+  migration {
+    dir = "file://db/migrations"
+  }
+}

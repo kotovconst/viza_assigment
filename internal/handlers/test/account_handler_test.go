@@ -14,7 +14,6 @@ import (
 	"github.com/stretchr/testify/mock"
 )
 
-// MockAccountService is a mock implementation of AccountService
 type MockAccountService struct {
 	mock.Mock
 }
