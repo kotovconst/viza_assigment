@@ -27,7 +27,7 @@ func (s *transactionService) CreateTransaction(ctx context.Context, accountID in
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, domain.ErrAccountNotFound
 		}
-		return nil, fmt.Errorf("account validation: %w", err)
+		return nil, errors.Join(errors.New("account validation"), err)
 	}
 
 	transaction, err := domain.NewTransaction(accountID, operationType, amount)
@@ -41,7 +41,7 @@ func (s *transactionService) CreateTransaction(ctx context.Context, accountID in
 		Amount:          fmt.Sprintf("%f", transaction.Amount),
 	})
 	if err != nil {
-		return nil, fmt.Errorf("creating transaction: %w", err)
+		return nil, errors.Join(errors.New("creating transaction"), err)
 	}
 
 	transaction.ID = result.ID
@@ -68,7 +68,7 @@ func (s *transactionService) GetTransactionsByAccount(ctx context.Context, accou
 		Offset:    int32(offset),
 	})
 	if err != nil {
-		return nil, fmt.Errorf("getting transactions: %w", err)
+		return nil, errors.Join(errors.New("getting transactions"), err)
 	}
 
 	transactions := make([]*domain.Transaction, 0, len(results))

@@ -4,7 +4,6 @@ import (
 	"context"
 	"database/sql"
 	"errors"
-	"fmt"
 
 	"github.com/constantine.kotov/pismo-service/internal/core/domain"
 	"github.com/constantine.kotov/pismo-service/internal/core/ports"
@@ -24,7 +23,7 @@ func NewAccountService(db *sql.DB) ports.AccountService {
 func (s *accountService) CreateAccount(ctx context.Context, documentNumber int64) (*domain.Account, error) {
 	exists, err := s.queries.ExistsByDocumentNumber(ctx, documentNumber)
 	if err != nil {
-		return nil, fmt.Errorf("checking account existence: %w", err)
+		return nil, errors.Join(errors.New("checking account existence"), err)
 	}
 
 	if exists {
@@ -38,7 +37,7 @@ func (s *accountService) CreateAccount(ctx context.Context, documentNumber int64
 
 	result, err := s.queries.CreateAccount(ctx, account.DocumentNumber)
 	if err != nil {
-		return nil, fmt.Errorf("creating account: %w", err)
+		return nil, errors.Join(errors.New("creating account"), err)
 	}
 
 	account.ID = result.ID
@@ -55,7 +54,7 @@ func (s *accountService) GetAccount(ctx context.Context, accountID int64) (*doma
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, domain.ErrAccountNotFound
 		}
-		return nil, fmt.Errorf("getting account: %w", err)
+		return nil, errors.Join(errors.New("getting account"), err)
 	}
 
 	return &domain.Account{
