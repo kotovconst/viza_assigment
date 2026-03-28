@@ -1,0 +1,54 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug Server",
+      "type": "go",
+      "request": "launch",
+      "mode": "debug",
+      "program": "${workspaceFolder}/cmd/server",
+      "env": {
+        "DB_HOST": "localhost",
+        "DB_PORT": "5435",
+        "DB_USER": "pismo",
+        "DB_PASSWORD": "pismo_pass",
+        "DB_NAME": "pismo_transactions",
+        "DB_SSLMODE": "disable",
+        "SERVER_HOST": "0.0.0.0",
+        "SERVER_PORT": "8080"
+      },
+      "args": [],
+      "showLog": true
+    },
+    {
+      "name": "Debug All Tests",
+      "type": "go",
+      "request": "launch",
+      "mode": "test",
+      "program": "./...",
+      "args": [
+        "-test.v"
+      ],
+      "showLog": true
+    },
+    {
+      "name": "Debug Current Test",
+      "type": "go",
+      "request": "launch",
+      "mode": "test",
+      "program": "${fileDirname}",
+      "args": [
+        "-test.run",
+        "^${selectedText}$"
+      ],
+      "showLog": true
+    },
+    {
+      "name": "Attach to Process",
+      "type": "go",
+      "request": "attach",
+      "mode": "local",
+      "processId": "${command:pickProcess}"
+    }
+  ]
+}

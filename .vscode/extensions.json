@@ -1,0 +1,15 @@
+{
+  "recommendations": [
+    "golang.go",
+    "ms-azuretools.vscode-docker",
+    "mtxr.sqltools",
+    "mtxr.sqltools-driver-pg",
+    "hashicorp.terraform",
+    "eamodio.gitlens",
+    "esbenp.prettier-vscode",
+    "redhat.vscode-yaml",
+    "ms-vscode.makefile-tools",
+    "42crunch.vscode-openapi",
+    "arjun.swagger-viewer"
+  ]
+}

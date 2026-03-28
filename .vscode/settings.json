@@ -1,0 +1,67 @@
+{
+  "go.useLanguageServer": true,
+  "go.lintOnSave": "package",
+  "go.lintTool": "golangci-lint",
+  "go.formatTool": "goimports",
+  "go.testFlags": ["-v"],
+  "go.testTimeout": "30s",
+  "go.coverOnSave": false,
+  "go.coverageDecorator": {
+    "type": "gutter",
+    "coveredHighlightColor": "rgba(64,128,128,0.5)",
+    "uncoveredHighlightColor": "rgba(128,64,64,0.25)",
+    "coveredGutterStyle": "blockgreen",
+    "uncoveredGutterStyle": "blockred"
+  },
+  "go.coverOnSingleTest": true,
+  "go.testEnvVars": {
+    "DB_HOST": "localhost",
+    "DB_PORT": "5436",
+    "DB_USER": "pismo_test",
+    "DB_PASSWORD": "pismo_test_pass",
+    "DB_NAME": "pismo_test",
+    "DB_SSLMODE": "disable"
+  },
+  "[go]": {
+    "editor.formatOnSave": true,
+    "editor.codeActionsOnSave": {
+      "source.organizeImports": "explicit"
+    },
+    "editor.suggest.snippetsPreventQuickSuggestions": false
+  },
+  "files.associations": {
+    "*.sql": "sql",
+    "*.hcl": "hcl"
+  },
+  "sqltools.connections": [
+    {
+      "previewLimit": 50,
+      "server": "localhost",
+      "port": 5435,
+      "driver": "PostgreSQL",
+      "name": "Pismo Dev",
+      "database": "pismo_transactions",
+      "username": "pismo",
+      "password": "pismo_pass"
+    },
+    {
+      "previewLimit": 50,
+      "server": "localhost",
+      "port": 5436,
+      "driver": "PostgreSQL",
+      "name": "Pismo Test",
+      "database": "pismo_test",
+      "username": "pismo_test",
+      "password": "pismo_test_pass"
+    }
+  ],
+  "terminal.integrated.env.osx": {
+    "PATH": "${env:PATH}:/usr/local/go/bin:${workspaceFolder}/bin"
+  },
+  "terminal.integrated.env.linux": {
+    "PATH": "${env:PATH}:/usr/local/go/bin:${workspaceFolder}/bin"
+  },
+  "terminal.integrated.env.windows": {
+    "PATH": "${env:PATH};C:\\Go\\bin;${workspaceFolder}\\bin"
+  }
+}
