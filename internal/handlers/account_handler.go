@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"errors"
+	"log/slog"
 	"strconv"
 
 	"github.com/gin-gonic/gin"
@@ -46,6 +47,10 @@ func (h *AccountHandler) CreateAccount(c *gin.Context) {
 
 	account, err := h.accountService.CreateAccount(c.Request.Context(), req.DocumentNumber)
 	if err != nil {
+		slog.ErrorContext(c.Request.Context(), "Failed to create account",
+			"document_number", req.DocumentNumber,
+			"error", err)
+
 		switch {
 		case errors.Is(err, domain.ErrInvalidDocument):
 			resp.BadRequest(httpPkg.ErrCodeInvalidDocumentNumber, err.Error())
@@ -56,6 +61,10 @@ func (h *AccountHandler) CreateAccount(c *gin.Context) {
 		}
 		return
 	}
+
+	slog.InfoContext(c.Request.Context(), "Account created successfully",
+		"account_id", account.ID,
+		"document_number", account.DocumentNumber)
 
 	resp.Created(account)
 }
@@ -83,6 +92,10 @@ func (h *AccountHandler) GetAccount(c *gin.Context) {
 
 	account, err := h.accountService.GetAccount(c.Request.Context(), accountID)
 	if err != nil {
+		slog.ErrorContext(c.Request.Context(), "Failed to get account",
+			"account_id", accountID,
+			"error", err)
+
 		switch {
 		case errors.Is(err, domain.ErrAccountNotFound):
 			resp.NotFound(httpPkg.ErrCodeAccountNotFound, err.Error())

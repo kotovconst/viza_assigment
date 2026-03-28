@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"errors"
+	"log/slog"
 
 	"github.com/constantine.kotov/pismo-service/internal/core/domain"
 	"github.com/constantine.kotov/pismo-service/internal/core/ports"
@@ -52,6 +53,12 @@ func (h *TransactionHandler) CreateTransaction(c *gin.Context) {
 		req.Amount,
 	)
 	if err != nil {
+		slog.ErrorContext(c.Request.Context(), "Failed to create transaction",
+			"account_id", req.AccountID,
+			"operation_type", req.OperationTypeID,
+			"amount", req.Amount,
+			"error", err)
+
 		switch {
 		case errors.Is(err, domain.ErrAccountNotFound):
 			resp.NotFound(httpPkg.ErrCodeAccountNotFound, httpPkg.MsgAccountNotFound)
@@ -64,6 +71,12 @@ func (h *TransactionHandler) CreateTransaction(c *gin.Context) {
 		}
 		return
 	}
+
+	slog.InfoContext(c.Request.Context(), "Transaction created successfully",
+		"transaction_id", transaction.ID,
+		"account_id", transaction.AccountID,
+		"operation_type", transaction.OperationTypeID,
+		"amount", transaction.Amount)
 
 	resp.Created(transaction)
 }
