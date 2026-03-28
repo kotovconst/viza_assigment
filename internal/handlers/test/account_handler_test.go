@@ -1,4 +1,4 @@
-package handlers
+package test
 
 import (
 	"bytes"
@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/constantine.kotov/pismo-service/internal/core/domain"
+	"github.com/constantine.kotov/pismo-service/internal/handlers"
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
@@ -46,7 +47,7 @@ func TestAccountHandler_CreateAccount(t *testing.T) {
 	}{
 		{
 			name: "Successfully create account",
-			requestBody: CreateAccountRequest{
+			requestBody: handlers.CreateAccountRequest{
 				DocumentNumber: 12345678900,
 			},
 			setupMock: func(m *MockAccountService) {
@@ -82,7 +83,7 @@ func TestAccountHandler_CreateAccount(t *testing.T) {
 		},
 		{
 			name: "Account already exists",
-			requestBody: CreateAccountRequest{
+			requestBody: handlers.CreateAccountRequest{
 				DocumentNumber: 12345678900,
 			},
 			setupMock: func(m *MockAccountService) {
@@ -100,7 +101,7 @@ func TestAccountHandler_CreateAccount(t *testing.T) {
 		},
 		{
 			name: "Invalid document number",
-			requestBody: CreateAccountRequest{
+			requestBody: handlers.CreateAccountRequest{
 				DocumentNumber: 12345678900,
 			},
 			setupMock: func(m *MockAccountService) {
@@ -120,36 +121,27 @@ func TestAccountHandler_CreateAccount(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			// Setup
 			mockService := new(MockAccountService)
 			tt.setupMock(mockService)
-			handler := NewAccountHandler(mockService)
-
-			// Create request
+			handler := handlers.NewAccountHandler(mockService)
 			body, _ := json.Marshal(tt.requestBody)
 			req := httptest.NewRequest(http.MethodPost, "/accounts", bytes.NewBuffer(body))
 			req.Header.Set("Content-Type", "application/json")
 
-			// Create response recorder
 			w := httptest.NewRecorder()
 
-			// Setup Gin context
 			c, _ := gin.CreateTestContext(w)
 			c.Request = req
 
-			// Execute handler
 			handler.CreateAccount(c)
 
-			// Assert status
 			assert.Equal(t, tt.expectedStatus, w.Code)
 
-			// Assert body
 			var response map[string]interface{}
 			err := json.Unmarshal(w.Body.Bytes(), &response)
 			assert.NoError(t, err)
 			assert.Equal(t, tt.expectedBody, response)
 
-			// Assert mock expectations
 			mockService.AssertExpectations(t)
 		})
 	}
@@ -217,35 +209,26 @@ func TestAccountHandler_GetAccount(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			// Setup
 			mockService := new(MockAccountService)
 			tt.setupMock(mockService)
-			handler := NewAccountHandler(mockService)
+			handler := handlers.NewAccountHandler(mockService)
 
-			// Create request
 			req := httptest.NewRequest(http.MethodGet, "/accounts/"+tt.accountID, nil)
 
-			// Create response recorder
 			w := httptest.NewRecorder()
 
-			// Setup Gin context
 			c, _ := gin.CreateTestContext(w)
 			c.Request = req
 			c.Params = []gin.Param{{Key: "accountId", Value: tt.accountID}}
 
-			// Execute handler
 			handler.GetAccount(c)
 
-			// Assert status
 			assert.Equal(t, tt.expectedStatus, w.Code)
 
-			// Assert body
 			var response map[string]interface{}
 			err := json.Unmarshal(w.Body.Bytes(), &response)
 			assert.NoError(t, err)
 			assert.Equal(t, tt.expectedBody, response)
-
-			// Assert mock expectations
 			mockService.AssertExpectations(t)
 		})
 	}

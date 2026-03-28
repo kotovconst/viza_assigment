@@ -20,7 +20,7 @@ func TestNewTransaction(t *testing.T) {
 		{
 			name:          "Valid purchase - positive amount converted to negative",
 			accountID:     1,
-			operationType: 1, // Normal Purchase
+			operationType: 1,
 			amount:        100.50,
 			expectedSign:  -100.50,
 			wantErr:       false,
@@ -28,7 +28,7 @@ func TestNewTransaction(t *testing.T) {
 		{
 			name:          "Valid purchase - negative amount stays negative",
 			accountID:     1,
-			operationType: 1, // Normal Purchase
+			operationType: 1,
 			amount:        -100.50,
 			expectedSign:  -100.50,
 			wantErr:       false,
@@ -36,7 +36,7 @@ func TestNewTransaction(t *testing.T) {
 		{
 			name:          "Valid installment purchase - amount converted to negative",
 			accountID:     1,
-			operationType: 2, // Purchase with installments
+			operationType: 2,
 			amount:        200.00,
 			expectedSign:  -200.00,
 			wantErr:       false,
@@ -44,7 +44,7 @@ func TestNewTransaction(t *testing.T) {
 		{
 			name:          "Valid withdrawal - amount converted to negative",
 			accountID:     1,
-			operationType: 3, // Withdrawal
+			operationType: 3,
 			amount:        50.00,
 			expectedSign:  -50.00,
 			wantErr:       false,
@@ -52,7 +52,7 @@ func TestNewTransaction(t *testing.T) {
 		{
 			name:          "Valid credit voucher - positive amount stays positive",
 			accountID:     1,
-			operationType: 4, // Credit Voucher
+			operationType: 4,
 			amount:        300.00,
 			expectedSign:  300.00,
 			wantErr:       false,
@@ -60,7 +60,7 @@ func TestNewTransaction(t *testing.T) {
 		{
 			name:          "Valid credit voucher - negative amount converted to positive",
 			accountID:     1,
-			operationType: 4, // Credit Voucher
+			operationType: 4,
 			amount:        -300.00,
 			expectedSign:  300.00,
 			wantErr:       false,
@@ -76,7 +76,7 @@ func TestNewTransaction(t *testing.T) {
 		{
 			name:          "Invalid amount - zero",
 			accountID:     1,
-			operationType: 1, // Normal Purchase
+			operationType: 1,
 			amount:        0,
 			wantErr:       true,
 			expectedErr:   domain.ErrInvalidAmount,
@@ -115,7 +115,7 @@ func TestTransaction_Validate(t *testing.T) {
 			name: "Valid normal purchase - negative amount",
 			transaction: domain.Transaction{
 				AccountID:       1,
-				OperationTypeID: 1, // Normal Purchase
+				OperationTypeID: 1,
 				Amount:          -100.00,
 			},
 			wantErr: false,
@@ -124,7 +124,7 @@ func TestTransaction_Validate(t *testing.T) {
 			name: "Valid installment purchase - negative amount",
 			transaction: domain.Transaction{
 				AccountID:       1,
-				OperationTypeID: 2, // Purchase with installments
+				OperationTypeID: 2,
 				Amount:          -200.00,
 			},
 			wantErr: false,
@@ -133,7 +133,7 @@ func TestTransaction_Validate(t *testing.T) {
 			name: "Valid withdrawal - negative amount",
 			transaction: domain.Transaction{
 				AccountID:       1,
-				OperationTypeID: 3, // Withdrawal
+				OperationTypeID: 3,
 				Amount:          -50.00,
 			},
 			wantErr: false,
@@ -142,7 +142,7 @@ func TestTransaction_Validate(t *testing.T) {
 			name: "Valid credit voucher - positive amount",
 			transaction: domain.Transaction{
 				AccountID:       1,
-				OperationTypeID: 4, // Credit Voucher
+				OperationTypeID: 4,
 				Amount:          100.00,
 			},
 			wantErr: false,
@@ -151,7 +151,7 @@ func TestTransaction_Validate(t *testing.T) {
 			name: "Invalid - normal purchase with positive amount",
 			transaction: domain.Transaction{
 				AccountID:       1,
-				OperationTypeID: 1, // Normal Purchase (should be negative)
+				OperationTypeID: 1,
 				Amount:          100.00,
 			},
 			wantErr:     true,
@@ -161,7 +161,7 @@ func TestTransaction_Validate(t *testing.T) {
 			name: "Invalid - withdrawal with positive amount",
 			transaction: domain.Transaction{
 				AccountID:       1,
-				OperationTypeID: 3, // Withdrawal (should be negative)
+				OperationTypeID: 3,
 				Amount:          50.00,
 			},
 			wantErr:     true,
@@ -171,7 +171,7 @@ func TestTransaction_Validate(t *testing.T) {
 			name: "Invalid - credit voucher with negative amount",
 			transaction: domain.Transaction{
 				AccountID:       1,
-				OperationTypeID: 4, // Credit Voucher (should be positive)
+				OperationTypeID: 4,
 				Amount:          -100.00,
 			},
 			wantErr:     true,
@@ -181,7 +181,7 @@ func TestTransaction_Validate(t *testing.T) {
 			name: "Invalid - zero amount",
 			transaction: domain.Transaction{
 				AccountID:       1,
-				OperationTypeID: 1, // Normal Purchase
+				OperationTypeID: 1,
 				Amount:          0,
 			},
 			wantErr:     true,
@@ -191,7 +191,7 @@ func TestTransaction_Validate(t *testing.T) {
 			name: "Invalid operation type",
 			transaction: domain.Transaction{
 				AccountID:       1,
-				OperationTypeID: 99, // Invalid type
+				OperationTypeID: 99,
 				Amount:          100.00,
 			},
 			wantErr:     true,

@@ -13,59 +13,9 @@ make up
 ```
 
 Service endpoints:
-- API: http://localhost:8080
-- Swagger: http://localhost:8080/swagger/index.html
 
-## API Endpoints
-
-All responses use consistent format:
-
-**Success:**
-```json
-{
-  "success": true,
-  "data": { ... }
-}
-```
-
-**Error:**
-```json
-{
-  "success": false,
-  "error": {
-    "code": "ERROR_CODE",
-    "message": "Description"
-  }
-}
-```
-
-### Endpoints
-
-```bash
-# Create Account
-POST /accounts
-{"document_number": "12345678900"}
-
-# Get Account
-GET /accounts/{accountId}
-
-# Create Transaction
-POST /transactions
-{
-  "account_id": 1,
-  "operation_type_id": 4,
-  "amount": 123.45
-}
-```
-
-## Transaction Rules
-
-| ID | Type | Description | Amount Sign |
-|----|------|-------------|-------------|
-| 1 | COMPRA_A_VISTA | Cash Purchase | Negative (-) |
-| 2 | COMPRA_PARCELADA | Installment Purchase | Negative (-) |
-| 3 | SAQUE | Withdrawal | Negative (-) |
-| 4 | PAGAMENTO | Payment | Positive (+) |
+- API: <http://localhost:8080>
+- Swagger: <http://localhost:8080/swagger/index.html>
 
 ## Essential Commands
 
@@ -85,8 +35,41 @@ make migrate-apply  # Apply migrations
 make generate       # Regenerate Go code & docs
 
 # Testing
-make test           # Test all API endpoints
+make test-all       # Run all tests (unit + integration)
 ```
+
+## VS Code Integration
+
+The project includes comprehensive VS Code configurations for development:
+
+### Debug Configurations
+
+- **Debug Server** - Launch the server with debugger attached
+- **Debug All Tests** - Debug all tests with verbose output
+- **Debug Current Test** - Debug selected test function
+- **Attach to Process** - Attach debugger to running process
+
+### Task Automation
+
+All Makefile commands are available as VS Code tasks:
+
+- **Setup/Build**: Project setup, code generation
+- **Services**: Start/stop/restart Docker services
+- **Database**: Migrations, schema management
+- **Testing**: Run all tests with a single command
+- **Logs**: View application logs
+
+Access tasks via:
+- Command Palette: `Cmd/Ctrl + Shift + P` → "Tasks: Run Task"
+- Terminal → Run Task menu
+
+### Recommended Extensions
+
+The workspace recommends essential extensions:
+- Go language support
+- Docker integration
+- PostgreSQL tools
+- API documentation viewers
 
 ## Development Workflow
 
@@ -99,20 +82,31 @@ make test           # Test all API endpoints
 ## Project Structure
 
 ```
-├── cmd/server/         # Application entry
+├── cmd/server/         # Application entry point
 ├── internal/
-│   ├── core/          # Domain & services
+│   ├── core/          # Business logic layer
+│   │   ├── domain/    # Entities & business rules
+│   │   │   └── tests/ # Domain unit tests
+│   │   ├── ports/     # Service interfaces
+│   │   └── services/  # Application services
+│   │       └── test/  # Service integration tests
 │   ├── handlers/      # HTTP handlers
+│   │   └── test/      # Handler tests
+│   ├── middleware/    # HTTP middleware
 │   └── config/        # Configuration
 ├── pkg/
-│   ├── http/          # Response builder
-│   └── sqlc/postgres/ # Generated DB code
+│   ├── http/          # Response builder & error codes
+│   └── sqlc/postgres/ # Generated database code
 ├── db/
 │   ├── migrations/    # Atlas migrations
-│   ├── queries/       # SQL queries
+│   ├── queries/       # SQL queries for sqlc
 │   └── schema/        # Database schema
-└── docker-compose.yml # Docker config
+├── docs/              # API documentation
+├── .vscode/           # VS Code configurations
+└── docker-compose.yml # Docker services
 ```
+
+For detailed structure see [PROJECT_STRUCTURE.md](./PROJECT_STRUCTURE.md)
 
 ## Tech Stack
 
