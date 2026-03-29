@@ -49,7 +49,7 @@ setup: ## Complete project setup from scratch
 up: ## Start all services (database only)
 	@docker-compose up -d postgres
 	@echo "$(GREEN)✓ Database started$(NC)"
-
+ 
 .PHONY: up-all
 up-all: ## Start all services including app
 	@docker-compose --profile app up -d
