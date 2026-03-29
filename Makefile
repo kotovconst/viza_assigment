@@ -55,6 +55,11 @@ up-all: ## Start all services including app
 	@docker-compose --profile app up -d
 	@echo "$(GREEN)✓ All services started$(NC)"
 
+.PHONY: rebuild-all
+rebuild-all: ## Rebuild and start all services including app
+	@docker-compose --profile app up -d --build
+	@echo "$(GREEN)✓ All services rebuilt and started$(NC)"
+
 .PHONY: up-test
 up-test: ## Start test database
 	@docker-compose --profile test up -d

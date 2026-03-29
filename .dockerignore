@@ -4,7 +4,6 @@
 *.md
 .env
 .env.*
-.air.toml
 tmp/
 vendor/
 .DS_Store
