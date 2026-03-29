@@ -47,20 +47,15 @@ func NewTransaction(accountID int64, operationType OperationType, amount float64
 		return nil, err
 	}
 
-	// Adjust amount sign based on operation type
 	adjustedAmount := amount
 	if ShouldBeNegative(operationType) {
-		// For debit operations, ensure amount is negative
 		if amount > 0 {
 			adjustedAmount = -amount
 		}
-		// If already negative, keep as is
 	} else {
-		// For credit operations, ensure amount is positive
 		if amount < 0 {
 			adjustedAmount = -amount
 		}
-		// If already positive, keep as is
 	}
 
 	now := time.Now()

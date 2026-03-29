@@ -7,7 +7,7 @@ services:
       POSTGRES_PASSWORD: ${DB_PASSWORD:-pismo_pass}
       POSTGRES_DB: ${DB_NAME:-pismo_transactions}
     ports:
-      - "5435:5432"
+      - "${DB_PORT:-5435}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     networks:
@@ -34,15 +34,33 @@ services:
       SERVER_HOST: 0.0.0.0
       SERVER_PORT: 8080
     ports:
-      - "8080:8080"
-    volumes:
-      - ./:/app
-      - /app/vendor
+      - "${SERVER_PORT:-8080}:8080"
     depends_on:
       postgres:
         condition: service_healthy
     networks:
       - pismo-network
+    profiles:
+      - app
+
+  postgres-test:
+    image: postgres:16-alpine
+    container_name: pismo-postgres-test
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: pismo_test
+    ports:
+      - "5432:5432"
+    networks:
+      - pismo-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d pismo_test"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    profiles:
+      - test
 
 volumes:
   postgres_data:

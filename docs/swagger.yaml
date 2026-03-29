@@ -5,7 +5,7 @@ definitions:
       account_id:
         type: integer
       document_number:
-        type: string
+        type: integer
     type: object
   domain.OperationType:
     enum:
@@ -35,8 +35,9 @@ definitions:
   handlers.CreateAccountRequest:
     properties:
       document_number:
-        example: "12345678900"
-        type: string
+        example: 12345678900
+        minimum: 1
+        type: integer
     required:
     - document_number
     type: object

@@ -22,20 +22,17 @@ Service endpoints:
 ```bash
 # Service Management
 make setup          # Complete project setup
-make up             # Start services
-make down           # Stop services
-make restart        # Restart services
+make up-all         # Start all services (database + app)
+make down           # Stop all services
 make logs           # View application logs
 make clean          # Fresh start (removes data)
 
 # Development
-make schema-diff    # Check schema differences
-make schema-new     # Create migration (name=xxx)
-make migrate-apply  # Apply migrations
 make generate       # Regenerate Go code & docs
 
 # Testing
-make test-all       # Run all tests (unit + integration)
+make test-unit      # Run unit tests
+make test-all       # Run all tests with coverage
 ```
 
 ## VS Code Integration
@@ -60,12 +57,14 @@ All Makefile commands are available as VS Code tasks:
 - **Logs**: View application logs
 
 Access tasks via:
+
 - Command Palette: `Cmd/Ctrl + Shift + P` → "Tasks: Run Task"
 - Terminal → Run Task menu
 
 ### Recommended Extensions
 
 The workspace recommends essential extensions:
+
 - Go language support
 - Docker integration
 - PostgreSQL tools
@@ -81,7 +80,7 @@ The workspace recommends essential extensions:
 
 ## Project Structure
 
-```
+```text
 ├── cmd/server/         # Application entry point
 ├── internal/
 │   ├── core/          # Business logic layer

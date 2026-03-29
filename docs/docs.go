@@ -166,7 +166,7 @@ const docTemplate = `{
                     "type": "integer"
                 },
                 "document_number": {
-                    "type": "string"
+                    "type": "integer"
                 }
             }
         },
@@ -212,8 +212,9 @@ const docTemplate = `{
             ],
             "properties": {
                 "document_number": {
-                    "type": "string",
-                    "example": "12345678900"
+                    "type": "integer",
+                    "minimum": 1,
+                    "example": 12345678900
                 }
             }
         },

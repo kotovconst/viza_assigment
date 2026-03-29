@@ -46,29 +46,29 @@ setup: ## Complete project setup from scratch
 	@echo "  • DB:      localhost:5435"
 
 .PHONY: up
-up: ## Start all services
-	@docker-compose up -d
-	@echo "$(GREEN)✓ Services started$(NC)"
+up: ## Start all services (database only)
+	@docker-compose up -d postgres
+	@echo "$(GREEN)✓ Database started$(NC)"
+
+.PHONY: up-all
+up-all: ## Start all services including app
+	@docker-compose --profile app up -d
+	@echo "$(GREEN)✓ All services started$(NC)"
+
+.PHONY: up-test
+up-test: ## Start test database
+	@docker-compose --profile test up -d
+	@echo "$(GREEN)✓ Test database started$(NC)"
 
 .PHONY: down
 down: ## Stop all services
-	@docker-compose down
+	@docker-compose --profile app --profile test down
 	@echo "$(GREEN)✓ Services stopped$(NC)"
 
 .PHONY: restart
 restart: ## Restart all services
 	@docker-compose restart
 	@echo "$(GREEN)✓ Services restarted$(NC)"
-
-.PHONY: logs
-logs: ## Show application logs
-	@docker logs -f pismo-app
-
-.PHONY: db-logs
-db-logs: ## Show database logs
-	@docker logs -f pismo-postgres
-
-# Schema & Code Generation
 
 .PHONY: schema-diff
 schema-diff: ## Check differences between schema file and database
@@ -118,21 +118,8 @@ generate: ## Regenerate Go code and Swagger docs
 	@echo "$(GREEN)✓ Application restarted$(NC)"
 
 # Testing
-
-.PHONY: test-unit
-test-unit: ## Run unit tests
-	@echo "$(YELLOW)Running unit tests...$(NC)"
-	@go test -v -race -cover ./internal/core/domain/...
-	@echo "$(GREEN)✓ Unit tests completed$(NC)"
-
-.PHONY: test-integration
-test-integration: ## Run integration tests
-	@echo "$(YELLOW)Running integration tests...$(NC)"
-	@go test -v -race -cover ./internal/core/services/... ./internal/handlers/...
-	@echo "$(GREEN)✓ Integration tests completed$(NC)"
-
 .PHONY: test-all
-test-all: ## Run all tests with coverage
+test-all:
 	@echo "$(YELLOW)Running all tests with coverage...$(NC)"
 	@go test -v -race -coverprofile=coverage.out ./...
 	@echo "$(GREEN)✓ All tests completed$(NC)"
@@ -145,49 +132,6 @@ test-coverage: test-all ## Run tests and open coverage report in browser
 	@echo "$(YELLOW)Opening coverage report in browser...$(NC)"
 	@go tool cover -html=coverage.out
 
-.PHONY: test-env-up
-test-env-up: ## Start test environment (test database)
-	@echo "$(YELLOW)Starting test environment...$(NC)"
-	@docker-compose -f docker-compose.test.yml up -d
-	@echo "$(GREEN)✓ Test environment started$(NC)"
-	@echo "Test database available at localhost:5436"
-
-.PHONY: test-env-down
-test-env-down: ## Stop test environment
-	@echo "$(YELLOW)Stopping test environment...$(NC)"
-	@docker-compose -f docker-compose.test.yml down
-	@echo "$(GREEN)✓ Test environment stopped$(NC)"
-
-.PHONY: test-env-clean
-test-env-clean: ## Clean test environment (remove volumes)
-	@echo "$(YELLOW)Cleaning test environment...$(NC)"
-	@docker-compose -f docker-compose.test.yml down -v
-	@echo "$(GREEN)✓ Test environment cleaned$(NC)"
-
-.PHONY: test-migrate
-test-migrate: ## Run migrations on test database
-	@echo "$(YELLOW)Running migrations on test database...$(NC)"
-	@atlas migrate apply --env test --dir file://db/migrations --revisions-schema atlas_schema_revisions
-	@echo "$(GREEN)✓ Test migrations applied$(NC)"
-
-# Development
-
-.PHONY: test
-test: ## Test API endpoints (quick API test)
-	@echo "$(YELLOW)Testing API endpoints...$(NC)"
-	@echo ""
-	@echo "Creating account..."
-	@curl -s -X POST http://localhost:8080/accounts \
-		-H "Content-Type: application/json" \
-		-d '{"document_number": "12345678901"}' | jq
-	@echo ""
-	@echo "Getting account..."
-	@curl -s http://localhost:8080/accounts/1 | jq
-	@echo ""
-	@echo "Creating transaction..."
-	@curl -s -X POST http://localhost:8080/transactions \
-		-H "Content-Type: application/json" \
-		-d '{"account_id": 1, "operation_type_id": 4, "amount": 100.00}' | jq
 
 .PHONY: clean
 clean: ## Remove all containers and volumes (fresh start)
