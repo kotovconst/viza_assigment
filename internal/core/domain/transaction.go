@@ -47,22 +47,11 @@ func NewTransaction(accountID int64, operationType OperationType, amount float64
 		return nil, err
 	}
 
-	adjustedAmount := amount
-	if ShouldBeNegative(operationType) {
-		if amount > 0 {
-			adjustedAmount = -amount
-		}
-	} else {
-		if amount < 0 {
-			adjustedAmount = -amount
-		}
-	}
-
 	now := time.Now()
 	return &Transaction{
 		AccountID:       accountID,
 		OperationTypeID: operationType,
-		Amount:          adjustedAmount,
+		Amount:          amount,
 		EventDate:       now,
 		CreatedAt:       now,
 	}, nil
@@ -79,6 +68,17 @@ func ValidateAmount(opType OperationType, amount float64) error {
 	if amount == 0 {
 		return ErrInvalidAmount
 	}
+
+	if ShouldBeNegative(opType) {
+		if amount > 0 {
+			return ErrNegativeAmountRequired
+		}
+	} else {
+		if amount < 0 {
+			return ErrPositiveAmountRequired
+		}
+	}
+
 	return nil
 }
 
@@ -97,17 +97,8 @@ func (t *Transaction) Validate() error {
 		return err
 	}
 
-	if t.Amount == 0 {
-		return ErrInvalidAmount
-	}
-	if ShouldBeNegative(t.OperationTypeID) {
-		if t.Amount > 0 {
-			return ErrInvalidAmount
-		}
-	} else {
-		if t.Amount < 0 {
-			return ErrInvalidAmount
-		}
+	if err := ValidateAmount(t.OperationTypeID, t.Amount); err != nil {
+		return err
 	}
 
 	return nil
