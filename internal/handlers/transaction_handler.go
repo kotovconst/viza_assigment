@@ -66,6 +66,10 @@ func (h *TransactionHandler) CreateTransaction(c *gin.Context) {
 			resp.BadRequest(httpPkg.ErrCodeInvalidOperationType, err.Error())
 		case errors.Is(err, domain.ErrInvalidAmount):
 			resp.BadRequest(httpPkg.ErrCodeInvalidAmount, err.Error())
+		case errors.Is(err, domain.ErrNegativeAmountRequired):
+			resp.BadRequest(httpPkg.ErrCodeInvalidAmount, err.Error())
+		case errors.Is(err, domain.ErrPositiveAmountRequired):
+			resp.BadRequest(httpPkg.ErrCodeInvalidAmount, err.Error())
 		default:
 			resp.InternalServerError(httpPkg.ErrCodeTransactionFailed, httpPkg.MsgTransactionFailed)
 		}
