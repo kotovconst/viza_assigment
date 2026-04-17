@@ -29,4 +29,5 @@ type Transaction struct {
 	Amount          string    `json:"amount"`
 	EventDate       time.Time `json:"event_date"`
 	CreatedAt       time.Time `json:"created_at"`
+	Balance         string    `json:"balance"`
 }

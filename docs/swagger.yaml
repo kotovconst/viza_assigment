@@ -25,6 +25,8 @@ definitions:
         type: integer
       amount:
         type: number
+      balance:
+        type: number
       event_date:
         type: string
       operation_type_id:

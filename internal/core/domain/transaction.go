@@ -11,6 +11,7 @@ var (
 	ErrInvalidAmount          = errors.New("invalid transaction amount")
 	ErrNegativeAmountRequired = errors.New("amount must be negative for this operation")
 	ErrPositiveAmountRequired = errors.New("amount must be positive for this operation")
+	ErrNoTransactionsToPay    = errors.New("no transactions to pay")
 )
 
 type OperationType int
@@ -34,6 +35,7 @@ type Transaction struct {
 	AccountID       int64         `json:"account_id" db:"account_id"`
 	OperationTypeID OperationType `json:"operation_type_id" db:"operation_type_id"`
 	Amount          float64       `json:"amount" db:"amount"`
+	Balance         float64       `json:"balance" db:"balance"`
 	EventDate       time.Time     `json:"event_date" db:"event_date"`
 	CreatedAt       time.Time     `json:"-" db:"created_at"`
 }
@@ -52,6 +54,7 @@ func NewTransaction(accountID int64, operationType OperationType, amount float64
 		AccountID:       accountID,
 		OperationTypeID: operationType,
 		Amount:          amount,
+		Balance:         amount,
 		EventDate:       now,
 		CreatedAt:       now,
 	}, nil

@@ -194,6 +194,9 @@ const docTemplate = `{
                 "amount": {
                     "type": "number"
                 },
+                "balance": {
+                    "type": "number"
+                },
                 "event_date": {
                     "type": "string"
                 },

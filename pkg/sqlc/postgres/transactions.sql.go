@@ -7,6 +7,7 @@ package postgres
 
 import (
 	"context"
+	"database/sql"
 	"time"
 )
 
@@ -15,15 +16,17 @@ const createTransaction = `-- name: CreateTransaction :one
 INSERT INTO transactions (
     account_id,
     operation_type_id,
-    amount
+    amount,
+    balance
 ) VALUES (
-    $1, $2, $3
+    $1, $2, $3, $4
 )
 RETURNING
     transaction_id as id,
     account_id,
     operation_type_id,
     amount::float8 as amount,
+    balance::float8 as balance,
     event_date,
     created_at
 `
@@ -32,6 +35,7 @@ type CreateTransactionParams struct {
 	AccountID       int64  `json:"account_id"`
 	OperationTypeID int32  `json:"operation_type_id"`
 	Amount          string `json:"amount"`
+	Balance         string `json:"balance"`
 }
 
 type CreateTransactionRow struct {
@@ -39,19 +43,26 @@ type CreateTransactionRow struct {
 	AccountID       int64     `json:"account_id"`
 	OperationTypeID int32     `json:"operation_type_id"`
 	Amount          float64   `json:"amount"`
+	Balance         float64   `json:"balance"`
 	EventDate       time.Time `json:"event_date"`
 	CreatedAt       time.Time `json:"created_at"`
 }
 
 // Transactions Queries
 func (q *Queries) CreateTransaction(ctx context.Context, arg CreateTransactionParams) (CreateTransactionRow, error) {
-	row := q.db.QueryRowContext(ctx, createTransaction, arg.AccountID, arg.OperationTypeID, arg.Amount)
+	row := q.db.QueryRowContext(ctx, createTransaction,
+		arg.AccountID,
+		arg.OperationTypeID,
+		arg.Amount,
+		arg.Balance,
+	)
 	var i CreateTransactionRow
 	err := row.Scan(
 		&i.ID,
 		&i.AccountID,
 		&i.OperationTypeID,
 		&i.Amount,
+		&i.Balance,
 		&i.EventDate,
 		&i.CreatedAt,
 	)
@@ -64,6 +75,7 @@ SELECT
     account_id,
     operation_type_id,
     amount::float8 as amount,
+    balance::float8 as balance,
     event_date,
     created_at
 FROM transactions
@@ -76,6 +88,7 @@ type GetTransactionByIDRow struct {
 	AccountID       int64     `json:"account_id"`
 	OperationTypeID int32     `json:"operation_type_id"`
 	Amount          float64   `json:"amount"`
+	Balance         float64   `json:"balance"`
 	EventDate       time.Time `json:"event_date"`
 	CreatedAt       time.Time `json:"created_at"`
 }
@@ -88,9 +101,34 @@ func (q *Queries) GetTransactionByID(ctx context.Context, transactionID int64) (
 		&i.AccountID,
 		&i.OperationTypeID,
 		&i.Amount,
+		&i.Balance,
 		&i.EventDate,
 		&i.CreatedAt,
 	)
+	return i, err
+}
+
+const getTransactionUser = `-- name: GetTransactionUser :one
+SELECT
+    a.account_id,
+    a.document_number,
+    t.transaction_id as id
+FROM accounts as a 
+LEFT JOIN transactions as t ON t.account_id = a.account_id
+WHERE a.account_id = $1
+LIMIT 1
+`
+
+type GetTransactionUserRow struct {
+	AccountID      int64         `json:"account_id"`
+	DocumentNumber int64         `json:"document_number"`
+	ID             sql.NullInt64 `json:"id"`
+}
+
+func (q *Queries) GetTransactionUser(ctx context.Context, accountID int64) (GetTransactionUserRow, error) {
+	row := q.db.QueryRowContext(ctx, getTransactionUser, accountID)
+	var i GetTransactionUserRow
+	err := row.Scan(&i.AccountID, &i.DocumentNumber, &i.ID)
 	return i, err
 }
 
@@ -100,6 +138,7 @@ SELECT
     account_id,
     operation_type_id,
     amount::float8 as amount,
+    balance::float8 as balance,
     event_date,
     created_at
 FROM transactions
@@ -120,6 +159,7 @@ type GetTransactionsByAccountIDRow struct {
 	AccountID       int64     `json:"account_id"`
 	OperationTypeID int32     `json:"operation_type_id"`
 	Amount          float64   `json:"amount"`
+	Balance         float64   `json:"balance"`
 	EventDate       time.Time `json:"event_date"`
 	CreatedAt       time.Time `json:"created_at"`
 }
@@ -138,6 +178,7 @@ func (q *Queries) GetTransactionsByAccountID(ctx context.Context, arg GetTransac
 			&i.AccountID,
 			&i.OperationTypeID,
 			&i.Amount,
+			&i.Balance,
 			&i.EventDate,
 			&i.CreatedAt,
 		); err != nil {
@@ -152,4 +193,89 @@ func (q *Queries) GetTransactionsByAccountID(ctx context.Context, arg GetTransac
 		return nil, err
 	}
 	return items, nil
+}
+
+const getUserTransactionToPayByAccountId = `-- name: GetUserTransactionToPayByAccountId :one
+SELECT
+    transaction_id as id,
+    account_id,
+    operation_type_id,
+    amount::float8 as amount,
+    balance::float8 as balance,
+    event_date,
+    created_at
+FROM transactions
+WHERE account_id = $1
+    AND balance < 0
+ORDER BY event_date ASC
+LIMIT 1
+`
+
+type GetUserTransactionToPayByAccountIdRow struct {
+	ID              int64     `json:"id"`
+	AccountID       int64     `json:"account_id"`
+	OperationTypeID int32     `json:"operation_type_id"`
+	Amount          float64   `json:"amount"`
+	Balance         float64   `json:"balance"`
+	EventDate       time.Time `json:"event_date"`
+	CreatedAt       time.Time `json:"created_at"`
+}
+
+func (q *Queries) GetUserTransactionToPayByAccountId(ctx context.Context, accountID int64) (GetUserTransactionToPayByAccountIdRow, error) {
+	row := q.db.QueryRowContext(ctx, getUserTransactionToPayByAccountId, accountID)
+	var i GetUserTransactionToPayByAccountIdRow
+	err := row.Scan(
+		&i.ID,
+		&i.AccountID,
+		&i.OperationTypeID,
+		&i.Amount,
+		&i.Balance,
+		&i.EventDate,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
+const updateTransactionBalance = `-- name: UpdateTransactionBalance :one
+UPDATE transactions
+SET balance = $2
+WHERE transaction_id = $1
+RETURNING
+    transaction_id as id,
+    account_id,
+    operation_type_id,
+    amount::float8 as amount,
+    balance::float8 as balance,
+    event_date,
+    created_at
+`
+
+type UpdateTransactionBalanceParams struct {
+	TransactionID int64  `json:"transaction_id"`
+	Balance       string `json:"balance"`
+}
+
+type UpdateTransactionBalanceRow struct {
+	ID              int64     `json:"id"`
+	AccountID       int64     `json:"account_id"`
+	OperationTypeID int32     `json:"operation_type_id"`
+	Amount          float64   `json:"amount"`
+	Balance         float64   `json:"balance"`
+	EventDate       time.Time `json:"event_date"`
+	CreatedAt       time.Time `json:"created_at"`
+}
+
+func (q *Queries) UpdateTransactionBalance(ctx context.Context, arg UpdateTransactionBalanceParams) (UpdateTransactionBalanceRow, error) {
+	row := q.db.QueryRowContext(ctx, updateTransactionBalance, arg.TransactionID, arg.Balance)
+	var i UpdateTransactionBalanceRow
+	err := row.Scan(
+		&i.ID,
+		&i.AccountID,
+		&i.OperationTypeID,
+		&i.Amount,
+		&i.Balance,
+		&i.EventDate,
+		&i.CreatedAt,
+	)
+	return i, err
 }

@@ -26,6 +26,7 @@ CREATE TABLE IF NOT EXISTS transactions (
     account_id BIGINT NOT NULL,
     operation_type_id INT NOT NULL,
     amount NUMERIC(12, 2) NOT NULL,
+    balance NUMERIC(12, 2) NOT NULL,
     event_date TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_transactions_account FOREIGN KEY (account_id) REFERENCES accounts (account_id) ON DELETE CASCADE,
